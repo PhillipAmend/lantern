@@ -1,0 +1,10 @@
+{
+  "name": "LANTERN",
+  "version": "0.1",
+  "identity": "FM-1_17",
+  "options": {
+    "usb_audio": true,
+    "trs_midi": true,
+    "midi_clock": true
+  }
+}

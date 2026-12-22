@@ -1,0 +1,665 @@
+<title>LANTERN Manual</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a night-street reading room. Sticky contents on the left, one 68ch column of manual,
+   screenshots framed like the FM-1's own screen. One deliberate dark look, matching the device. */
+:root {
+  color-scheme: dark;
+  --night: #0e0a1c;       /* page */
+  --night-2: #171030;     /* raised surfaces */
+  --rule: #2d2347;
+  --paper: #efe2c4;       /* body text: warm, like lantern light on paper */
+  --mute: #a99cbf;        /* secondary text */
+  --amber: #ffcf6b;       /* the lantern accent */
+  --cyan: #4ff0ff;        /* pages */
+  --pink: #ff4f9a;        /* record / warnings */
+  --lime: #8bd450;        /* play */
+  --violet: #a277ff;
+  --coral: #ff6a4d;
+  --f-pixel: "Silkscreen", "Courier New", monospace;
+  --f-text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--night);
+  color: var(--paper);
+  font: 17px/1.6 var(--f-text);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+a { color: var(--amber); text-underline-offset: 3px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+/* ---- the hero: the alley itself */
+.hero { max-width: 1120px; margin: 0 auto; padding-block: 40px 28px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px; align-items: center; border-bottom: 1px solid var(--rule); }
+.hero h1 { font: 400 clamp(2.4rem, 6vw, 4rem)/1 var(--f-pixel); margin: 0 0 6px; color: var(--amber); letter-spacing: .04em; text-shadow: 0 0 24px rgba(255, 155, 69, .4); }
+.hero .sub { font: 400 .8rem var(--f-pixel); color: var(--cyan); letter-spacing: .14em; margin: 0 0 20px; }
+.hero p { max-width: 56ch; margin: 0 0 14px; }
+.hero .facts { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 0; margin: 18px 0 0; list-style: none; font-size: .9rem; color: var(--mute); }
+.hero .facts b { color: var(--paper); font-weight: 700; }
+.try { display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; padding: 10px 16px; background: var(--amber); color: var(--night); font: 400 .8rem var(--f-pixel); letter-spacing: .08em; text-decoration: none; border-radius: 6px; box-shadow: 0 0 22px rgba(255, 155, 69, .35); }
+
+/* ---- screens */
+.scr { margin: 0; display: grid; gap: 8px; justify-items: start; }
+.scr img { width: 360px; max-width: 100%; aspect-ratio: 1; image-rendering: pixelated; image-rendering: crisp-edges; border: 8px solid #000; border-radius: 6px; box-shadow: 0 0 0 2px var(--rule), 0 18px 40px rgba(0, 0, 0, .5); display: block; }
+.scr.small img { width: 240px; }
+.scr figcaption { font-size: .85rem; color: var(--mute); max-width: 44ch; }
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 22px 18px; margin: 18px 0; }
+.shots .scr img { width: 100%; }
+
+/* ---- layout */
+.book { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; padding-top: 32px; }
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); align-self: start; max-height: calc(100vh - 40px); overflow-y: auto; font-size: .88rem; }
+nav.toc h2 { font: 400 .7rem var(--f-pixel); color: var(--mute); letter-spacing: .14em; margin: 0 0 10px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: c; }
+nav.toc li { counter-increment: c; }
+nav.toc a { display: block; padding: 4px 8px; border-radius: 4px; color: var(--mute); text-decoration: none; }
+nav.toc a::before { content: counter(c, decimal-leading-zero) "  "; font: 400 .65rem var(--f-pixel); color: var(--rule); }
+nav.toc a:hover { color: var(--paper); background: var(--night-2); }
+main { min-width: 0; max-width: 72ch; }
+section { padding-block: 12px 28px; border-bottom: 1px solid var(--rule); scroll-margin-top: 16px; }
+section:last-child { border-bottom: 0; }
+h2 { font: 400 1.5rem/1.25 var(--f-pixel); color: var(--amber); margin: 24px 0 14px; text-wrap: balance; letter-spacing: .02em; }
+h3 { font: 700 1.1rem/1.3 var(--f-text); color: var(--paper); margin: 26px 0 8px; }
+p { margin: 0 0 14px; }
+ul, ol { padding-left: 1.3em; margin: 0 0 14px; }
+li { margin: 4px 0; }
+.lead { font-size: 1.08rem; color: var(--paper); }
+.note { border-left: 3px solid var(--cyan); background: var(--night-2); padding: 12px 16px; border-radius: 0 6px 6px 0; margin: 16px 0; font-size: .95rem; }
+.note.warn { border-left-color: var(--pink); }
+.note b { color: var(--cyan); }
+.note.warn b { color: var(--pink); }
+
+/* controls as they look on the device */
+.b, .e, .k { font: 500 .78rem/1 var(--f-mono); letter-spacing: .04em; white-space: nowrap; display: inline-block; padding: 3px 7px 4px; vertical-align: 1px; }
+.b { background: #2a2047; color: var(--paper); border-radius: 5px; box-shadow: 0 2px 0 #07050f; }
+.b.play { background: #355a1f; } .b.rec { background: #7a1c1c; }
+.e { background: #231a3a; color: var(--amber); border-radius: 999px; box-shadow: inset 0 0 0 1px #4a3c70; }
+.k { background: #d9cfe6; color: #241b3a; border-radius: 3px 3px 5px 5px; box-shadow: 0 2px 0 #8a7ca8; }
+kbd { font: 500 .78rem var(--f-mono); padding: 1px 6px; border-radius: 4px; border: 1px solid var(--rule); border-bottom-width: 2px; background: var(--night-2); color: var(--paper); }
+
+/* steps of a recipe */
+ol.steps { list-style: none; padding: 0; counter-reset: s; display: grid; gap: 10px; }
+ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start; margin: 0; }
+ol.steps > li::before { content: counter(s); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--night-2); box-shadow: inset 0 0 0 2px var(--amber); font: 400 .8rem var(--f-pixel); color: var(--amber); }
+
+/* tables */
+.tbl { overflow-x: auto; margin: 14px 0 18px; }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 400 .68rem var(--f-pixel); color: var(--mute); letter-spacing: .1em; }
+td:first-child { white-space: nowrap; }
+
+/* the annotated screen */
+.anno { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 26px; align-items: start; margin: 18px 0; }
+.anno .pic { position: relative; width: 360px; max-width: 100%; }
+.anno .pic img { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border: 8px solid #000; border-radius: 6px; display: block; box-sizing: border-box; }
+.pin { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--amber); color: var(--night); font: 400 .62rem/22px var(--f-pixel); text-align: center; box-shadow: 0 0 0 2px var(--night), 0 0 12px rgba(255, 207, 107, .6); }
+.anno ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; font-size: .93rem; counter-reset: a; }
+.anno ol li { counter-increment: a; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; margin: 0; }
+.anno ol li::before { content: counter(a); width: 22px; height: 22px; border-radius: 50%; background: var(--amber); color: var(--night); font: 400 .62rem/22px var(--f-pixel); text-align: center; }
+
+/* diagrams */
+.diagram { overflow-x: auto; margin: 16px 0 8px; background: #120d24; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--rule); }
+.diagram svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.diagram svg text { font-family: var(--f-mono); }
+.cap { font-size: .85rem; color: var(--mute); margin: 0 0 16px; }
+
+/* lantern colours legend */
+.tracks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin: 14px 0; padding: 0; list-style: none; }
+.tracks li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; align-items: start; margin: 0; padding: 10px 12px; background: var(--night-2); border-radius: 6px; font-size: .9rem; }
+.tracks i { width: 14px; height: 18px; border-radius: 4px 4px 6px 6px; margin-top: 3px; box-shadow: 0 0 12px currentColor; background: currentColor; }
+.tracks b { display: block; color: var(--paper); }
+
+.glossary dt { font-weight: 700; color: var(--paper); margin-top: 10px; }
+.glossary dd { margin: 2px 0 0; color: var(--mute); }
+
+@media (max-width: 900px) {
+  .book { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  nav.toc { position: static; max-height: none; border-bottom: 1px solid var(--rule); padding-bottom: 16px; }
+  nav.toc ol { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .anno { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+
+<header class="hero">
+  <div>
+    <h1>LANTERN</h1>
+    <p class="sub">GROOVEBOX FIRMWARE FOR THE M-VAVE FM-1</p>
+    <p class="lead">LANTERN turns the FM-1 into a small song studio. You play keys, chords, pads, leads and drums, layer them one at a time, and chain the parts into a whole song: intro, verse, hook, drop and outro.</p>
+    <p>This manual takes you from your first beat to a finished song. You don't need to know music theory. Every screen in here is a real screenshot.</p>
+    <a class="try" href="https://claude.ai/artifact/QMriUzdBRFh6Yx3GJF2FX1">TRY IT IN YOUR BROWSER ›</a>
+    <ul class="facts">
+      <li><b>6</b> tracks</li><li><b>31</b> instrument sounds</li><li><b>8</b> drum kits</li><li><b>8</b> sections</li><li><b>16</b>-entry song chain</li>
+    </ul>
+  </div>
+  <figure class="scr"><img src="{{img hook_home}}" alt="The LANTERN home screen: a rainy pixel alley with six glowing paper lanterns, and below it the Keys track with four knobs"><figcaption>The home screen while the demo song plays. Each lantern is a track, and it glows when that track makes a sound.</figcaption></figure>
+</header>
+
+<div class="book">
+  <nav class="toc" aria-label="Contents">
+    <h2>CONTENTS</h2>
+    <ol>
+      <li><a href="#first-minutes">Your first five minutes</a></li>
+      <li><a href="#panel">The panel</a></li>
+      <li><a href="#screen">Reading the screen</a></li>
+      <li><a href="#tracks">Tracks and sounds</a></li>
+      <li><a href="#playing">Playing</a></li>
+      <li><a href="#recording">Recording</a></li>
+      <li><a href="#steps">Painting steps</a></li>
+      <li><a href="#sections">Sections and the song</a></li>
+      <li><a href="#sound">Shaping a sound</a></li>
+      <li><a href="#fx">Effects</a></li>
+      <li><a href="#mixer">The mixer</a></li>
+      <li><a href="#groove">Tempo, swing and key</a></li>
+      <li><a href="#saving">Saving and starting over</a></li>
+      <li><a href="#midi">MIDI</a></li>
+      <li><a href="#recipes">Recipes</a></li>
+      <li><a href="#cheatsheet">Cheat sheet</a></li>
+      <li><a href="#browser">The browser version</a></li>
+      <li><a href="#glossary">Words used here</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section id="first-minutes">
+      <h2>Your first five minutes</h2>
+      <p class="lead">LANTERN starts with a demo song called "Rain on Neon" already loaded. The quickest way to learn is to listen to it, then change it.</p>
+      <ol class="steps">
+        <li><div>Press <span class="b">GLO</span> to open the <b>song</b> page, then press <span class="b play">PLAY</span>. The whole song plays from the intro to the outro, and the lanterns light up as each part comes in.</div></li>
+        <li><div>Press <span class="b">HOME</span>. Turn <span class="e">SELECT</span> to move between tracks. A small spark above a lantern shows which track is selected.</div></li>
+        <li><div>With the Keys track selected, turn <span class="e">PRESETS</span>. The keys change sound while the song keeps playing. Try <i>Felt Keys</i> or <i>Old Piano</i>. On any other page the new sound's name pops up for a moment.</div></li>
+        <li><div>Play along on the keyboard. Press <span class="b">ARP</span> once to switch to <b>chords</b>: now every key plays a full chord that fits the song.</div></li>
+        <li><div>Press <span class="b play">PLAY</span> again to stop. You've already used most of what LANTERN does. The rest of this manual fills in the details.</div></li>
+      </ol>
+      <div class="shots">
+        <figure class="scr"><img src="{{img song_play}}" alt="Song page with seven section tiles A B C B D C G, the first one highlighted"><figcaption>The song page: each tile is a part of the song, and the lit one is playing now.</figcaption></figure>
+        <figure class="scr"><img src="{{img toast_chords}}" alt="Home screen with a CHORDS message in the middle"><figcaption>Pressing ARP shows the new keyboard mode for a moment.</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="panel">
+      <h2>The panel</h2>
+      <p>Every control has one job, and most of them do the same thing on every screen. The four knobs on the right (<span class="e">K1</span> to <span class="e">K4</span>) are the exception. They always control the four values shown at the bottom of the screen, so their job changes with the page.</p>
+      <div class="diagram" role="img" aria-label="Diagram of the FM-1 panel with every control labelled with its LANTERN function">
+        <svg viewBox="0 0 960 470" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="10" width="940" height="450" rx="18" fill="#1b1430"/>
+          <rect x="10" y="10" width="940" height="8" rx="4" fill="#7a4e30"/>
+          <!-- left dials -->
+          <g fill="#2f2450" stroke="#4a3c70" stroke-width="2">
+            <circle cx="70" cy="80" r="24"/><circle cx="160" cy="80" r="24"/><circle cx="70" cy="180" r="24"/><circle cx="160" cy="180" r="24"/>
+          </g>
+          <g font-size="12" text-anchor="middle" fill="#a99cbf">
+            <text x="70" y="122">MASTER</text><text x="160" y="122">SELECT</text><text x="70" y="222">PRESETS</text><text x="160" y="222">ALGO</text>
+          </g>
+          <g font-size="13" text-anchor="middle" fill="#ffcf6b">
+            <text x="70" y="139">volume</text><text x="160" y="139">track</text><text x="70" y="239">sound</text><text x="160" y="239">section</text>
+          </g>
+          <rect x="40" y="262" width="56" height="24" rx="5" fill="#2a2047"/><rect x="134" y="262" width="56" height="24" rx="5" fill="#2a2047"/>
+          <g font-size="12" text-anchor="middle" fill="#a99cbf"><text x="68" y="304">OCT-</text><text x="162" y="304">OCT+</text></g>
+          <text x="115" y="322" font-size="13" text-anchor="middle" fill="#ffcf6b">octave down / up</text>
+          <!-- screen -->
+          <rect x="240" y="40" width="250" height="250" rx="6" fill="#000"/>
+          <image href="{{img intro_home}}" x="245" y="45" width="240" height="240" style="image-rendering:pixelated"/>
+          <!-- knobs -->
+          <g fill="#2f2450" stroke="#4a3c70" stroke-width="2">
+            <circle cx="560" cy="70" r="20"/><circle cx="650" cy="70" r="20"/><circle cx="740" cy="70" r="20"/><circle cx="830" cy="70" r="20"/>
+          </g>
+          <g font-size="12" text-anchor="middle" fill="#a99cbf"><text x="560" y="108">K1</text><text x="650" y="108">K2</text><text x="740" y="108">K3</text><text x="830" y="108">K4</text></g>
+          <text x="695" y="128" font-size="13" text-anchor="middle" fill="#ffcf6b">the four values on the screen</text>
+          <!-- buttons -->
+          <g font-size="12" text-anchor="middle">
+            <g transform="translate(530,150)">
+              <rect width="60" height="26" rx="5" fill="#2a2047"/><text x="30" y="44" fill="#a99cbf">FX</text><text x="30" y="60" fill="#4ff0ff">effects</text>
+              <rect x="66" width="60" height="26" rx="5" fill="#2a2047"/><text x="96" y="44" fill="#a99cbf">SEL</text><text x="96" y="60" fill="#ffcf6b">hold: shortcuts</text>
+              <rect x="132" width="60" height="26" rx="5" fill="#2a2047"/><text x="162" y="44" fill="#a99cbf">ENV</text><text x="162" y="60" fill="#4ff0ff">mixer</text>
+              <rect x="198" width="60" height="26" rx="5" fill="#2a2047"/><text x="228" y="44" fill="#a99cbf">LFO</text><text x="228" y="60" fill="#4ff0ff">groove</text>
+              <rect x="264" width="60" height="26" rx="5" fill="#2a2047"/><text x="294" y="44" fill="#a99cbf">EDIT</text><text x="294" y="60" fill="#4ff0ff">sound</text>
+              <rect x="330" width="60" height="26" rx="5" fill="#2a2047"/><text x="360" y="44" fill="#a99cbf">GLO</text><text x="360" y="60" fill="#4ff0ff">song</text>
+            </g>
+            <g transform="translate(530,232)">
+              <rect width="60" height="26" rx="5" fill="#2a2047"/><text x="30" y="44" fill="#a99cbf">HOME</text><text x="30" y="60" fill="#4ff0ff">home</text>
+              <rect x="66" width="60" height="26" rx="5" fill="#2a2047"/><text x="96" y="44" fill="#a99cbf">SAVE</text><text x="96" y="60" fill="#ffcf6b">save</text>
+              <rect x="132" width="60" height="26" rx="5" fill="#2a2047"/><text x="162" y="44" fill="#a99cbf">ARP</text><text x="162" y="60" fill="#ffcf6b">chords / arp</text>
+              <rect x="198" width="60" height="26" rx="5" fill="#2a2047"/><text x="228" y="44" fill="#a99cbf">SEQ</text><text x="228" y="60" fill="#4ff0ff">steps</text>
+              <rect x="264" width="60" height="26" rx="5" fill="#355a1f"/><text x="294" y="44" fill="#a99cbf">PLAY</text><text x="294" y="60" fill="#8bd450">play / stop</text>
+              <rect x="330" width="60" height="26" rx="5" fill="#7a1c1c"/><text x="360" y="44" fill="#a99cbf">REC</text><text x="360" y="60" fill="#ff4f9a">record</text>
+            </g>
+          </g>
+          <!-- keys -->
+          <g transform="translate(70,340)">
+            <g fill="#d9cfe6">
+              <rect x="0" y="40" width="48" height="74" rx="3"/><rect x="51" y="40" width="48" height="74" rx="3"/><rect x="102" y="40" width="48" height="74" rx="3"/><rect x="153" y="40" width="48" height="74" rx="3"/>
+              <rect x="204" y="40" width="48" height="74" rx="3"/><rect x="255" y="40" width="48" height="74" rx="3"/><rect x="306" y="40" width="48" height="74" rx="3"/><rect x="357" y="40" width="48" height="74" rx="3"/>
+              <rect x="408" y="40" width="48" height="74" rx="3"/><rect x="459" y="40" width="48" height="74" rx="3"/><rect x="510" y="40" width="48" height="74" rx="3"/><rect x="561" y="40" width="48" height="74" rx="3"/>
+              <rect x="612" y="40" width="48" height="74" rx="3"/><rect x="663" y="40" width="48" height="74" rx="3"/><rect x="714" y="40" width="48" height="74" rx="3"/><rect x="765" y="40" width="48" height="74" rx="3"/>
+            </g>
+            <g fill="#2f2450">
+              <rect x="33" y="0" width="34" height="34" rx="3"/><rect x="84" y="0" width="34" height="34" rx="3"/><rect x="135" y="0" width="34" height="34" rx="3"/>
+              <rect x="237" y="0" width="34" height="34" rx="3"/><rect x="288" y="0" width="34" height="34" rx="3"/>
+              <rect x="390" y="0" width="34" height="34" rx="3"/><rect x="441" y="0" width="34" height="34" rx="3"/><rect x="492" y="0" width="34" height="34" rx="3"/>
+              <rect x="594" y="0" width="34" height="34" rx="3"/><rect x="645" y="0" width="34" height="34" rx="3"/>
+              <rect x="747" y="0" width="34" height="34" rx="3"/>
+            </g>
+            <text x="406" y="105" font-size="13" text-anchor="middle" fill="#241b3a">16 lower keys: notes, drum pads, or the 16 steps of a bar</text>
+            <text x="406" y="-8" font-size="12" text-anchor="middle" fill="#ffcf6b">11 upper keys</text>
+          </g>
+        </svg>
+      </div>
+      <p class="cap">Cyan labels open a page. Amber labels act wherever you are. Green and pink are the transport.</p>
+      <h3>The keyboard</h3>
+      <p>The 27 keys are a normal piano keyboard from F to G. The 16 lower keys are the white notes and the 11 upper keys are the black notes. <span class="b">OCT-</span> and <span class="b">OCT+</span> move it down or up an octave (three each way). Press both together to go back to the middle.</p>
+    </section>
+
+    <section id="screen">
+      <h2>Reading the screen</h2>
+      <p>The screen has three parts. A thin bar at the top shows where you are in the music. The alley in the middle shows what is playing. The panel at the bottom is the page you are on.</p>
+      <div class="anno">
+        <div class="pic">
+          <img src="{{img hook_home}}" alt="Home screen with numbered markers">
+          <span class="pin" style="left:3%;top:3%">1</span>
+          <span class="pin" style="left:22%;top:3%">2</span>
+          <span class="pin" style="left:55%;top:3%">3</span>
+          <span class="pin" style="left:65%;top:3%">4</span>
+          <span class="pin" style="left:85%;top:3%">5</span>
+          <span class="pin" style="left:50%;top:14%">6</span>
+          <span class="pin" style="left:76%;top:24%">7</span>
+          <span class="pin" style="left:5%;top:57%">8</span>
+          <span class="pin" style="left:40%;top:63%">9</span>
+          <span class="pin" style="left:37%;top:75%">10</span>
+          <span class="pin" style="left:8%;top:95%">11</span>
+          <span class="pin" style="left:92%;top:95%">12</span>
+        </div>
+        <ol>
+          <li><span><b>Section letter.</b> The part of the song playing now, A to H, in its own colour.</span></li>
+          <li><span><b>Section name and song position.</b> "HOOK SONG 3" means the third entry of the song is playing. A blinking "›B" means section B is next.</span></li>
+          <li><span><b>Play or stop.</b> A green arrow while playing.</span></li>
+          <li><span><b>Tempo</b> in beats per minute.</span></li>
+          <li><span><b>Bar and beat.</b> "4.2" is the second beat of the fourth bar. A red dot here means you are recording.</span></li>
+          <li><span><b>The lanterns.</b> One per track, from left to right: drums, bass, keys, lead, pad, bells. A lantern glows when its track plays and goes dark when the track is muted.</span></li>
+          <li><span><b>The cat.</b> It nods along to the beat while the music plays.</span></li>
+          <li><span><b>Track header.</b> The track's number and what kind of sound it has. On the right: the keyboard mode (notes, chords, 7th chords or arp).</span></li>
+          <li><span><b>Sound name.</b> Change it with <span class="e">PRESETS</span>.</span></li>
+          <li><span><b>The four knobs</b> for <span class="e">K1</span> to <span class="e">K4</span>, each with its name and value.</span></li>
+          <li><span><b>Key and scale</b> the chords follow, and the keyboard's octave.</span></li>
+          <li><span><b>CPU</b>: how hard the FM-1 is working, now and at its busiest in the last few seconds, and <b>V</b>, how many notes it may play at once (14). If the chip gets too busy, LANTERN lowers V for a moment rather than stutter, and the line turns red.</span></li>
+        </ol>
+      </div>
+      <div class="note"><b>Rain, neon and the cat react to the music.</b> The rain gets heavier in the drop, the RAMEN sign pulses with the kick drum, and the lanterns' light ripples in the puddles. You can read the mix from across the room.</div>
+    </section>
+
+    <section id="tracks">
+      <h2>Tracks and sounds</h2>
+      <p>LANTERN has six tracks. Each one is a separate musician. The first is always the drum kit. The other five can each play any instrument sound.</p>
+      <ul class="tracks">
+        <li style="color:var(--amber)"><i></i><span><b>1 · Drums</b>An 8-piece kit, chosen from 8 kits.</span></li>
+        <li style="color:var(--pink)"><i></i><span><b>2 · Bass</b>Plays an octave lower than the keys show.</span></li>
+        <li style="color:var(--cyan)"><i></i><span><b>3 · Keys</b>Chords, usually.</span></li>
+        <li style="color:var(--lime)"><i></i><span><b>4 · Lead</b>The melody.</span></li>
+        <li style="color:var(--violet)"><i></i><span><b>5 · Pad</b>Long, soft background chords.</span></li>
+        <li style="color:var(--coral)"><i></i><span><b>6 · Bells</b>Sparkle: arpeggios, plucks, bells.</span></li>
+      </ul>
+      <p>The names are only starting points. Turn <span class="e">PRESETS</span> and any of tracks 2 to 6 can become any sound. Two pads or a second bass are fine.</p>
+      <h3>The 31 instrument sounds</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>KIND</th><th>SOUNDS</th></tr></thead>
+        <tbody>
+          <tr><td>Keys</td><td>Tine EP, Dusty EP, Felt Keys, Old Piano, Organ 9</td></tr>
+          <tr><td>Pads</td><td>Neon Haze, Rain Glass, Warm Analog, Choir Mist</td></tr>
+          <tr><td>Strings</td><td>Strings, Cello Low, Pizz</td></tr>
+          <tr><td>Leads</td><td>Neon Lead, Chip Lead, Soft Flute, Sync Scream</td></tr>
+          <tr><td>Basses</td><td>Sub 808, Round Bass, Acid, FM Bass, Pluck Bass</td></tr>
+          <tr><td>Plucks</td><td>Koto, Harp, Kalimba, Nylon, Synth Pluck</td></tr>
+          <tr><td>Bells</td><td>Star Bell, Music Box, Vibes, Glass Bell, Toy Piano</td></tr>
+        </tbody>
+      </table></div>
+      <p>Chords sound wide on purpose: in pads, strings, keys and bells, each note of a chord gets its own spot between left and right. Leads and basses stay in the middle.</p>
+      <p>Each sound comes from one of three engines. <b>Analog</b> sounds use two oscillators through a warm filter, like a classic synth. <b>FM</b> sounds make electric pianos, bells and punchy basses. <b>String</b> sounds model a plucked string, so they ring out naturally.</p>
+      <h3>The 8 drum kits</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>KIT</th><th>CHARACTER</th></tr></thead>
+        <tbody>
+          <tr><td>808 Classic</td><td>Round boom, snappy snare, cowbell. The hip-hop and pop staple.</td></tr>
+          <tr><td>909 Punch</td><td>Clicky kick, bright snare, crisp hats. House and techno.</td></tr>
+          <tr><td>Neon Trap</td><td>A long, deep 808 kick, tight snare, sharp hats and a laser zap.</td></tr>
+          <tr><td>Dusty Lofi</td><td>Soft kick, crunchy and slightly worn. For chill beats.</td></tr>
+          <tr><td>Chip 8bit</td><td>Video-game drums with heavy bit crunch.</td></tr>
+          <tr><td>Steel Tech</td><td>Hard kick, metallic hats, big clap. Warehouse techno.</td></tr>
+          <tr><td>Hand Perc</td><td>Congas, bongos, shakers, clave and bell.</td></tr>
+          <tr><td>Boom Bap</td><td>Punchy kick and fat snare with a bit of grit. 90s hip-hop.</td></tr>
+        </tbody>
+      </table></div>
+      <p>No drum is a recording. Every hit is built fresh from oscillators and noise, the way the classic drum machines worked, so you can retune a kick or lengthen a snare freely.</p>
+    </section>
+
+    <section id="playing">
+      <h2>Playing</h2>
+      <p>Whatever track is selected, the keyboard plays it. This works on the home, sound, effects, song and groove pages. On the steps page and the mixer the keys do other jobs, which those sections explain.</p>
+      <h3>Notes, chords, 7th chords, arp</h3>
+      <p>Press <span class="b">ARP</span> to move through the four keyboard modes. The current mode shows at the top right of the home page.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>MODE</th><th>WHAT A KEY DOES</th></tr></thead>
+        <tbody>
+          <tr><td>Notes</td><td>Plays that one note, like a piano.</td></tr>
+          <tr><td>Chords</td><td>Plays a three-note chord built on that key, using only notes from the song's key and scale. Every key sounds right.</td></tr>
+          <tr><td>7th chords</td><td>The same with a fourth note on top: richer, jazzier, very lo-fi.</td></tr>
+          <tr><td>Arp</td><td>Hold keys and LANTERN plays their chord notes one at a time, upwards, in time with the beat.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Chords move smoothly. LANTERN picks the version of each chord that sits closest to the last one, so going from chord to chord your hands stay put and the music doesn't jump around. Set the key and scale on the groove page.</p>
+      <h3>Finger drumming</h3>
+      <p>When the drum track is selected, the keyboard becomes eight drum pads.</p>
+      <div class="diagram" role="img" aria-label="Keyboard map for drums: lower keys 1 to 8 play the eight drums, keys 9 to 16 play them softly, upper keys play them accented">
+        <svg viewBox="0 0 860 210" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(20,20)" font-size="11" text-anchor="middle">
+            <g fill="#ffcf6b">
+              <rect x="0" y="62" width="48" height="110" rx="4"/><rect x="51" y="62" width="48" height="110" rx="4"/><rect x="102" y="62" width="48" height="110" rx="4"/><rect x="153" y="62" width="48" height="110" rx="4"/>
+              <rect x="204" y="62" width="48" height="110" rx="4"/><rect x="255" y="62" width="48" height="110" rx="4"/><rect x="306" y="62" width="48" height="110" rx="4"/><rect x="357" y="62" width="48" height="110" rx="4"/>
+            </g>
+            <g fill="#7a5a22">
+              <rect x="408" y="62" width="48" height="110" rx="4"/><rect x="459" y="62" width="48" height="110" rx="4"/><rect x="510" y="62" width="48" height="110" rx="4"/><rect x="561" y="62" width="48" height="110" rx="4"/>
+              <rect x="612" y="62" width="48" height="110" rx="4"/><rect x="663" y="62" width="48" height="110" rx="4"/><rect x="714" y="62" width="48" height="110" rx="4"/><rect x="765" y="62" width="48" height="110" rx="4"/>
+            </g>
+            <g fill="#ff4f9a">
+              <rect x="33" y="0" width="34" height="54" rx="4"/><rect x="84" y="0" width="34" height="54" rx="4"/><rect x="135" y="0" width="34" height="54" rx="4"/>
+              <rect x="237" y="0" width="34" height="54" rx="4"/><rect x="288" y="0" width="34" height="54" rx="4"/>
+              <rect x="390" y="0" width="34" height="54" rx="4"/><rect x="441" y="0" width="34" height="54" rx="4"/><rect x="492" y="0" width="34" height="54" rx="4"/>
+            </g>
+            <g fill="#2f2450"><rect x="594" y="0" width="34" height="54" rx="4"/><rect x="645" y="0" width="34" height="54" rx="4"/><rect x="747" y="0" width="34" height="54" rx="4"/></g>
+            <g fill="#0e0a1c">
+              <text x="24" y="150">KICK</text><text x="75" y="150">SNARE</text><text x="126" y="150">CLAP</text><text x="177" y="150">C.HAT</text>
+              <text x="228" y="150">O.HAT</text><text x="279" y="150">TOM</text><text x="330" y="150">RIM</text><text x="381" y="150">EXTRA</text>
+            </g>
+            <g fill="#efe2c4"><text x="610" y="130">same 8 drums, soft</text><text x="610" y="148">(ghost notes)</text></g>
+            <g fill="#0e0a1c" font-size="10">
+              <text x="50" y="44">1</text><text x="101" y="44">2</text><text x="152" y="44">3</text><text x="254" y="44">4</text><text x="305" y="44">5</text><text x="407" y="44">6</text><text x="458" y="44">7</text><text x="509" y="44">8</text>
+            </g>
+          </g>
+          <text x="430" y="205" font-size="12" text-anchor="middle" fill="#a99cbf">Pink upper keys: drums 1 to 8, accented (hardest hit).</text>
+        </svg>
+      </div>
+      <p class="cap">The 808 Classic layout. Other kits use the same eight slots with their own sounds. The eighth slot is cowbell, shaker, zap or bell depending on the kit.</p>
+      <p>Hitting a closed hat cuts off a ringing open hat, just like a real hi-hat.</p>
+    </section>
+
+    <section id="recording">
+      <h2>Recording</h2>
+      <p>Recording in LANTERN is layering: you add one track at a time over what is already there, while the section loops.</p>
+      <ol class="steps">
+        <li><div>Choose the section with <span class="e">ALGO</span> and the track with <span class="e">SELECT</span>.</div></li>
+        <li><div>Press <span class="b rec">REC</span>. The red dot appears in the top bar.</div></li>
+        <li><div>Press <span class="b play">PLAY</span>. LANTERN counts you in with one bar of clicks first: the top bar shows <b>IN 4</b>, <b>IN 3</b>, <b>IN 2</b>, <b>IN 1</b>. Anything you play during the count-in sounds but isn't recorded. After that a soft click keeps marking each beat, a little higher on the first beat of the bar.</div></li>
+        <li><div>Play. What you play is snapped to the nearest sixteenth note, so small timing slips are cleaned up. How long you hold a key is recorded too.</div></li>
+        <li><div>The section keeps looping. Change tracks with <span class="e">SELECT</span> and keep adding layers without stopping.</div></li>
+        <li><div>Press <span class="b rec">REC</span> again to stop recording. The music keeps playing.</div></li>
+      </ol>
+      <div class="shots">
+        <figure class="scr"><img src="{{img countin}}" alt="Top bar showing IN 3 in red next to the recording dot"><figcaption>The count-in: three beats to go.</figcaption></figure>
+        <figure class="scr"><img src="{{img rec_home}}" alt="Home screen with a red recording dot in the top right corner"><figcaption>Recording: the red dot at the top right.</figcaption></figure>
+      </div>
+      <p>If you press <span class="b rec">REC</span> while the music is already playing, recording starts straight away, with no count-in.</p>
+      <h3>Overdubbing and replacing</h3>
+      <ul>
+        <li><b>Chords:</b> notes pressed together land on the same step, so a chord records as one chord.</li>
+        <li><b>Playing over old notes:</b> on an instrument track, a note in a new loop replaces what was on that step. Drums always add, so you can build a beat in several passes: kick first, then snare, then hats. Drums you already have keep playing while you add new ones, even on the same step.</li>
+        <li><b>Clearing:</b> hold <span class="b">SEL</span> and press <span class="b rec">REC</span> to erase the selected track in this section.</li>
+      </ul>
+    </section>
+
+    <section id="steps">
+      <h2>Painting steps</h2>
+      <p>If you'd rather place notes than play them, press <span class="b">SEQ</span>. The 16 lower keys become the 16 steps of one bar, the way a classic drum machine works. Keys light up where a step is filled, and a running light shows the step playing now.</p>
+      <div class="shots">
+        <figure class="scr"><img src="{{img seq_drums}}" alt="Drum step grid: eight lanes of sixteen steps with orange squares for hits"><figcaption>Drums: one row per drum. Bright squares are accents and dim squares are ghost notes. The light row is the drum you are editing.</figcaption></figure>
+        <figure class="scr"><img src="{{img seq_keys}}" alt="Keys step grid with horizontal note bars and a brush label C4+2"><figcaption>Instruments: a small piano roll. Higher notes sit higher, and longer notes are longer bars.</figcaption></figure>
+      </div>
+      <h3>Drums</h3>
+      <ol class="steps">
+        <li><div>Pick the drum to edit by pressing one of the first eight upper keys. You hear it, its row lights up and gets a small arrow, and its name shows at the bottom.</div></li>
+        <li><div>Tap lower keys to switch steps on and off. Step 1 is the first beat of the bar.</div></li>
+        <li><div>To make one hit softer or harder, <b>hold its key</b> and turn <span class="e">K3</span>: soft (a ghost note), hit, or accent. You hear each change.</div></li>
+      </ol>
+      <figure class="scr small"><img src="{{img seq_drum_vel}}" alt="Drum grid with one step outlined and the hint K3: soft / hit / accent"><figcaption>Holding a drum step: K3 sets how hard it hits.</figcaption></figure>
+      <h3>Instruments: the brush</h3>
+      <p>On an instrument track, LANTERN paints with a <b>brush</b>: the last note or chord you played. The brush shows at the bottom of the page, for example "BRUSH C4+2" for a three-note chord starting on C4.</p>
+      <ol class="steps">
+        <li><div>Go to the home page and play the note or chord you want. Chord mode is the quick way to get a full chord.</div></li>
+        <li><div>Press <span class="b">SEQ</span> and tap steps. Each tap paints the brush there. Tap a filled step to clear it.</div></li>
+        <li><div>To change any step, including ones you recorded, <b>hold its key</b> and turn the knobs (a tap without turning clears it): <span class="e">K1</span> moves it a semitone, <span class="e">K2</span> an octave, <span class="e">K3</span> sets how hard it plays, <span class="e">K4</span> sets how long it lasts.</div></li>
+      </ol>
+      <figure class="scr small"><img src="{{img seq_held}}" alt="Keys step grid with one step outlined"><figcaption>A held step is outlined, and the hint line shows what the knobs do.</figcaption></figure>
+      <h3>Longer sections</h3>
+      <p>A section can be 1, 2 or 4 bars long. Change it with <span class="e">K2</span> on the steps page when no step is held. The top right shows "BAR 1/4": <span class="e">K1</span> (or the first four upper keys on an instrument track) chooses which bar you see.</p>
+    </section>
+
+    <section id="sections">
+      <h2>Sections and the song</h2>
+      <p>A <b>section</b> is one part of your song with all six tracks in it: an intro, a verse, a drop. LANTERN has eight, named A to H:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>LETTER</th><th>NAME</th><th>LETTER</th><th>NAME</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td>Intro</td><td>E</td><td>Break</td></tr>
+          <tr><td>B</td><td>Verse</td><td>F</td><td>Bridge</td></tr>
+          <tr><td>C</td><td>Hook</td><td>G</td><td>Outro</td></tr>
+          <tr><td>D</td><td>Drop</td><td>H</td><td>Extra</td></tr>
+        </tbody>
+      </table></div>
+      <p>The names are a guide only. Any section can hold anything.</p>
+      <h3>Switching sections live</h3>
+      <p>Turn <span class="e">ALGO</span> while the music plays. The next section blinks in the top bar ("›C") and takes over when the current one reaches its end, so the change always lands on the beat. While stopped, it switches immediately.</p>
+      <p>Hold <span class="b">SEL</span> and press lower keys 9 to 16 to jump straight to sections A to H.</p>
+      <h3>Making a variation</h3>
+      <p>The easiest way to write a hook that grows out of the verse is to copy the verse. Hold <span class="b">SEL</span> and press <span class="b">SAVE</span>: the current section is copied into the next letter, and LANTERN moves there. Then add a lead, remove the drums, or change a chord.</p>
+      <h3>The song chain</h3>
+      <p>Press <span class="b">GLO</span> for the song page. The song is a row of tiles. Each tile is one section, and a small number under it says how many times it repeats.</p>
+      <figure class="scr"><img src="{{img song}}" alt="Song page with tiles A, B x2, C x2, E, D x2, C, G and a cursor on the fourth tile"><figcaption>The demo song: Intro, Verse twice, Hook twice, Break, Drop twice, Hook, Outro. The FILLED row shows which sections hold music: here F and H are still empty.</figcaption></figure>
+      <div class="tbl"><table>
+        <thead><tr><th>KNOB</th><th>DOES</th></tr></thead>
+        <tbody>
+          <tr><td><span class="e">K1</span></td><td>Moves the cursor between tiles.</td></tr>
+          <tr><td><span class="e">K2</span> or <span class="e">ALGO</span></td><td>Changes the section on the tile under the cursor.</td></tr>
+          <tr><td><span class="e">K3</span></td><td>How many times it repeats (1 to 8).</td></tr>
+          <tr><td><span class="e">K4</span></td><td>How many tiles the song has (up to 16). New tiles copy the one before.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note"><b>Where you press PLAY matters.</b> On the song page, <span class="b play">PLAY</span> plays the whole song from the first tile. On any other page it loops the current section, which is what you want while writing.</div>
+    </section>
+
+    <section id="sound">
+      <h2>Shaping a sound</h2>
+      <h3>Quick changes on the home page</h3>
+      <p>The home page has four friendly knobs for the selected track:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>KNOB</th><th>INSTRUMENT TRACKS</th><th>DRUM TRACK</th></tr></thead>
+        <tbody>
+          <tr><td><span class="e">K1</span></td><td><b>Tone</b>: darker or brighter</td><td><b>Dust</b>: lo-fi crunch</td></tr>
+          <tr><td><span class="e">K2</span></td><td><b>Decay</b>: shorter or longer notes</td><td><b>Punch</b>: drive and weight</td></tr>
+          <tr><td><span class="e">K3</span></td><td><b>Space</b>: how much reverb</td><td><b>Space</b></td></tr>
+          <tr><td><span class="e">K4</span></td><td><b>Echo</b>: how much delay</td><td><b>Echo</b></td></tr>
+        </tbody>
+      </table></div>
+      <h3>The sound pages</h3>
+      <p>Press <span class="b">EDIT</span> for the full controls of the selected track's sound. Press <span class="b">EDIT</span> again for the next page. There are four pages for instruments.</p>
+      <div class="shots">
+        <figure class="scr"><img src="{{img edit1}}" alt="Filter page: cutoff, reso, env amt, drive"><figcaption><b>Filter</b>: Cutoff (brightness), Reso (a singing peak), Env Amt (how much each note opens the filter), Drive (warm distortion).</figcaption></figure>
+        <figure class="scr"><img src="{{img edit2}}" alt="Envelope page: attack, decay, sustain, release"><figcaption><b>Envelope</b>: Attack (fade in), Decay (fall after the start), Sustain (level while held), Release (fade after you let go).</figcaption></figure>
+        <figure class="scr"><img src="{{img edit3}}" alt="Motion page: LFO speed, vibrato, wobble, glide"><figcaption><b>Motion</b>: LFO Spd (how fast things wobble), Vibrato (pitch), Wobble (filter), Glide (slides between notes).</figcaption></figure>
+        <figure class="scr"><img src="{{img edit4}}" alt="Engine page for an FM sound: ratio, depth, bark, feedback"><figcaption><b>Engine</b>: depends on the engine. Analog: Detune, Osc 2, Sub, Noise. FM: Ratio, Depth, Bark, Feedbk. String: Pick, Body, Bright, Ring.</figcaption></figure>
+      </div>
+      <h3>Drum sounds</h3>
+      <p>On the drum track the sound pages edit one drum at a time. <b>Hit a pad</b> to choose which one. Page 1 has Tune, Decay, Tone and Snap. Page 2 has Level, Pan, and the whole kit's Dust and Punch.</p>
+      <figure class="scr small"><img src="{{img edit_drum}}" alt="Drum voice page for the snare"><figcaption>Editing the snare: tune it down for a fatter sound, or shorten its decay for a tight one.</figcaption></figure>
+      <div class="note"><b>Your changes belong to the track.</b> Editing a sound changes that track's copy only, so the factory sound stays safe. Turning <span class="e">PRESETS</span> loads a fresh factory sound and replaces your edits.</div>
+    </section>
+
+    <section id="fx">
+      <h2>Effects</h2>
+      <p>All tracks share three effects. Each track decides how much it sends to the reverb and echo (Space and Echo on the home page). Press <span class="b">FX</span> for the effect pages, and press it again for the next one.</p>
+      <div class="shots">
+        <figure class="scr"><img src="{{img fx1}}" alt="Reverb page"><figcaption><b>Reverb</b>, a lush plate: Size, Damp (darker tail), Pre (gap before the tail), Level.</figcaption></figure>
+        <figure class="scr"><img src="{{img fx2}}" alt="Tape echo page"><figcaption><b>Tape echo</b> bouncing left and right: Time (in beats: 1/16 to 1/2), Feedback, Tone, Level. The echo follows the tempo.</figcaption></figure>
+        <figure class="scr"><img src="{{img fx3}}" alt="Master page"><figcaption><b>Master</b>, the finish on the whole mix: Drive (tape warmth), Glue (gentle compression), Pump (how long the duck lasts), Width (stereo).</figcaption></figure>
+      </div>
+      <h3>Pump: the breathing effect</h3>
+      <p>Every kick drum can briefly turn other tracks down, which makes pads and bass "breathe" with the beat. This is the classic sidechain sound of house and lo-fi. Set how much each track ducks with Duck on the mixer, and how long it lasts with Pump on the master page.</p>
+    </section>
+
+    <section id="mixer">
+      <h2>The mixer</h2>
+      <p>Press <span class="b">ENV</span> for the mixer. Each track has a fader in its lantern colour.</p>
+      <figure class="scr"><img src="{{img mix}}" alt="Mixer with six coloured faders; the pad track shows M for muted"><figcaption>The pad is muted (M), and its lantern goes dark in the alley.</figcaption></figure>
+      <ul>
+        <li><b>Mute:</b> lower keys 1 to 6 mute and unmute tracks 1 to 6. Lit keys are the tracks you can hear. This is the fun one to play live.</li>
+        <li><b>The knobs</b> work on the selected track: <span class="e">K1</span> volume, <span class="e">K2</span> pan, <span class="e">K3</span> duck, <span class="e">K4</span> reverb. A small pink dot under a fader means that track ducks to the kick.</li>
+      </ul>
+    </section>
+
+    <section id="groove">
+      <h2>Tempo, swing and key</h2>
+      <p>Press <span class="b">LFO</span> for the groove page.</p>
+      <figure class="scr small"><img src="{{img groove}}" alt="Groove page: BPM 90, swing 20, key F, scale minor"><figcaption>The demo: 90 BPM, swing 20, F minor.</figcaption></figure>
+      <div class="tbl"><table>
+        <thead><tr><th>KNOB</th><th>SETS</th></tr></thead>
+        <tbody>
+          <tr><td><span class="e">K1</span> BPM</td><td>Tempo, 60 to 180 beats per minute.</td></tr>
+          <tr><td><span class="e">K2</span> Swing</td><td>Pushes every second sixteenth note later. 0 is straight and robotic, 20 to 35 is a relaxed head-nod, 60 and up is a shuffle.</td></tr>
+          <tr><td><span class="e">K3</span> Key</td><td>The home note of the song, C to B.</td></tr>
+          <tr><td><span class="e">K4</span> Scale</td><td>Major (bright), Minor (moody), Dorian (lo-fi and jazzy), Mixolyd (bluesy), Lydian (dreamy), Phrygian (dark), Harm Min (dramatic), Mel Min (smooth jazz).</td></tr>
+        </tbody>
+      </table></div>
+      <p>Key and scale only affect chord mode and the arp. Notes mode always plays exactly the key you press.</p>
+    </section>
+
+    <section id="saving">
+      <h2>Saving and starting over</h2>
+      <p>Stop the music and press <span class="b">SAVE</span>. LANTERN keeps your project when the FM-1 is switched off and loads it at the next power-on. If the music is playing, it asks you to stop first, because saving to the FM-1's memory pauses the sound for a moment. LANTERN goes quiet for that moment, so you won't hear a glitch.</p>
+      <div class="shots">
+        <figure class="scr"><img src="{{img saved}}" alt="Home screen with a SAVED message"><figcaption>Saved.</figcaption></figure>
+        <figure class="scr"><img src="{{img sel}}" alt="The SEL shortcut overlay listing shortcuts"><figcaption>Hold SEL to see every shortcut.</figcaption></figure>
+      </div>
+      <h3>Shortcuts with SEL</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>HOLD SEL AND…</th><th>DOES</th></tr></thead>
+        <tbody>
+          <tr><td>lower keys 1–6</td><td>Select track 1 to 6.</td></tr>
+          <tr><td>lower keys 9–16</td><td>Go to section A to H.</td></tr>
+          <tr><td><span class="b rec">REC</span></td><td>Clear the selected track in this section.</td></tr>
+          <tr><td><span class="b">SAVE</span></td><td>Copy this section into the next letter.</td></tr>
+          <tr><td><span class="b">HOME</span> twice</td><td>Start a new, empty project. The saved one stays in memory until you save again.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note warn"><b>One project at a time.</b> The FM-1 stores one project. A new project only replaces the saved one when you press SAVE, so if you start over by accident, switch the FM-1 off and on to get the saved version back.</div>
+    </section>
+
+    <section id="midi">
+      <h2>MIDI</h2>
+      <p>Connect the FM-1 to a computer or a USB MIDI host and it shows up as a MIDI device.</p>
+      <h3>Play from a bigger keyboard</h3>
+      <p>Notes arriving on any MIDI channel play the selected track, just as quickly as the FM-1's own keys, and they're recorded the same way when <span class="b rec">REC</span> is on, including how long you hold them. Chord and 7th chord modes work from a MIDI keyboard too. The arp and the octave buttons only affect the FM-1's own keys.</p><p> On the drum track, the standard drum notes trigger the matching drums: 36 kick, 38 snare, 39 clap, 42 closed hat, 46 open hat, the toms, 37 rim, and cowbell or cymbals on the eighth slot.</p>
+      <h3>Lead the band</h3>
+      <p>While LANTERN plays, it sends MIDI clock (24 ticks per beat) with start and stop, so drum machines, synths and your DAW follow its tempo. Clock goes out straight; the swing stays inside LANTERN.</p>
+      <div class="note"><b>Not yet:</b> following another device's clock. For now LANTERN is always the one keeping time.</div>
+    </section>
+
+    <section id="recipes">
+      <h2>Recipes</h2>
+      <h3>A lo-fi beat in three minutes</h3>
+      <ol class="steps">
+        <li><div>Hold <span class="b">SEL</span> and press <span class="b">HOME</span> twice for a new project. On the groove page set BPM to 80, swing to 30, and the scale to Dorian.</div></li>
+        <li><div>Select the drums and turn <span class="e">PRESETS</span> to <i>Dusty Lofi</i>. Press <span class="b rec">REC</span> and <span class="b play">PLAY</span>. Play the kick on beats 1 and 3, then the snare on 2 and 4 in the next loop, then hats.</div></li>
+        <li><div>Select the keys, choose <i>Dusty EP</i>, press <span class="b">ARP</span> twice for 7th chords, and play one chord per bar, held long.</div></li>
+        <li><div>Select the bass and play the root notes of your chords, short and a little late.</div></li>
+        <li><div>On the mixer, give the keys and bass some Duck. On the master page set Pump to about 60.</div></li>
+      </ol>
+      <h3>From verse to drop</h3>
+      <ol class="steps">
+        <li><div>On your finished verse (B), hold <span class="b">SEL</span> and press <span class="b">SAVE</span>. Now you're on C with a copy.</div></li>
+        <li><div>Select the lead, choose <i>Neon Lead</i>, record a melody.</div></li>
+        <li><div>Copy C into D the same way. In D, select the drums, go to <span class="b">SEQ</span> and fill more hat steps. Raise the pad's volume.</div></li>
+        <li><div>On the song page, set the chain to B, B, C, D, D and press <span class="b play">PLAY</span>.</div></li>
+      </ol>
+      <h3>An ambient sketch with no drums</h3>
+      <ol class="steps">
+        <li><div>Set Lydian, 70 BPM. Choose <i>Rain Glass</i> on the pad track and record long 7th chords.</div></li>
+        <li><div>Put <i>Music Box</i> on the bells track, switch to Arp, and hold the same chords while recording.</div></li>
+        <li><div>On the reverb page turn Size and Level up. On the tape echo page set the time to 1/4. (a dotted quarter).</div></li>
+      </ol>
+    </section>
+
+    <section id="cheatsheet">
+      <h2>Cheat sheet</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>CONTROL</th><th>ALWAYS DOES</th></tr></thead>
+        <tbody>
+          <tr><td><span class="e">SELECT</span></td><td>Choose the track</td></tr>
+          <tr><td><span class="e">PRESETS</span></td><td>Choose the track's sound or kit</td></tr>
+          <tr><td><span class="e">ALGO</span></td><td>Choose the section (waits for the end of the current one while playing)</td></tr>
+          <tr><td><span class="e">K1</span>–<span class="e">K4</span></td><td>The four values on the screen</td></tr>
+          <tr><td><span class="e">MASTER</span></td><td>Volume</td></tr>
+          <tr><td><span class="b play">PLAY</span></td><td>Play or stop (on the song page: the whole song)</td></tr>
+          <tr><td><span class="b rec">REC</span></td><td>Record on or off</td></tr>
+          <tr><td><span class="b">ARP</span></td><td>Notes → chords → 7th chords → arp</td></tr>
+          <tr><td><span class="b">OCT-</span> <span class="b">OCT+</span></td><td>Octave (both: reset)</td></tr>
+          <tr><td><span class="b">SAVE</span></td><td>Save the project (when stopped)</td></tr>
+          <tr><td><span class="b">HOME</span></td><td>Home page</td></tr>
+          <tr><td><span class="b">SEQ</span></td><td>Steps page</td></tr>
+          <tr><td><span class="b">EDIT</span></td><td>Sound pages (press again: next page)</td></tr>
+          <tr><td><span class="b">FX</span></td><td>Effect pages (press again: next page)</td></tr>
+          <tr><td><span class="b">ENV</span></td><td>Mixer</td></tr>
+          <tr><td><span class="b">GLO</span></td><td>Song page</td></tr>
+          <tr><td><span class="b">LFO</span></td><td>Groove page</td></tr>
+          <tr><td>hold <span class="b">SEL</span></td><td>Shortcuts (see Saving and starting over)</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="browser">
+      <h2>The browser version</h2>
+      <p>You can try LANTERN without an FM-1. The <a href="https://claude.ai/artifact/QMriUzdBRFh6Yx3GJF2FX1">browser version</a> runs the same firmware code. Click <b>POWER ON</b> first, because browsers only allow sound after a click. Then use the on-screen panel or your computer keyboard:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>COMPUTER KEY</th><th>FM-1 CONTROL</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>;</kbd> <kbd>'</kbd></td><td>White keys (lower row), from F</td></tr>
+          <tr><td><kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>O</kbd> <kbd>P</kbd> <kbd>[</kbd></td><td>Black keys (upper row)</td></tr>
+          <tr><td><kbd>Space</kbd></td><td>PLAY</td></tr>
+          <tr><td><kbd>0</kbd></td><td>REC</td></tr>
+          <tr><td><kbd>1</kbd> … <kbd>7</kbd></td><td>HOME, SEQ, EDIT, FX, ENV (mixer), GLO (song), LFO (groove)</td></tr>
+          <tr><td><kbd>8</kbd> · <kbd>9</kbd></td><td>ARP · SAVE</td></tr>
+          <tr><td><kbd>-</kbd> <kbd>=</kbd></td><td>OCT- / OCT+</td></tr>
+          <tr><td><kbd>←</kbd> <kbd>→</kbd> · <kbd>↑</kbd> <kbd>↓</kbd> · <kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>SELECT · PRESETS · ALGO</td></tr>
+          <tr><td>hold <kbd>Tab</kbd></td><td>SEL</td></tr>
+        </tbody>
+      </table></div>
+      <p>Scroll or drag any knob to turn it. A saved project stays in that browser. The browser version has no MIDI.</p>
+      <div class="note warn"><b>LANTERN 0.1 is a prototype.</b> The browser version is complete and playable. The FM-1 build itself has not been installed on a device yet, so details like how many notes the chip can play at once may still change.</div>
+    </section>
+
+    <section id="glossary">
+      <h2>Words used here</h2>
+      <dl class="glossary">
+        <dt>Track</dt><dd>One musician: the drums, or one instrument. LANTERN has six.</dd>
+        <dt>Section</dt><dd>One part of the song, A to H, holding all six tracks for 1, 2 or 4 bars.</dd>
+        <dt>Song chain</dt><dd>The order sections play in, with repeats.</dd>
+        <dt>Step</dt><dd>One sixteenth of a bar. A bar has 16 steps, four per beat.</dd>
+        <dt>Bar, beat</dt><dd>Music is counted in bars of four beats: one, two, three, four.</dd>
+        <dt>BPM</dt><dd>Beats per minute: the tempo.</dd>
+        <dt>Overdub</dt><dd>Recording a new layer while the earlier ones keep playing.</dd>
+        <dt>Quantize</dt><dd>Snapping what you played to the nearest step so it sits in time.</dd>
+        <dt>Swing</dt><dd>Delaying every second step a little, for a looser, human groove.</dd>
+        <dt>Chord</dt><dd>Several notes played together. A 7th chord has four notes.</dd>
+        <dt>Arp (arpeggio)</dt><dd>A chord played one note at a time.</dd>
+        <dt>Key and scale</dt><dd>The family of notes a song uses. Chord mode only uses notes from it, so nothing clashes.</dd>
+        <dt>Accent, ghost note</dt><dd>A harder hit and a very soft one. Ghost notes give drums their bounce.</dd>
+        <dt>Duck, pump, sidechain</dt><dd>Turning other tracks down for a moment on every kick, so the mix breathes with the beat.</dd>
+        <dt>Reverb, echo</dt><dd>Reverb is the sound of a room. Echo repeats the sound in time with the beat.</dd>
+      </dl>
+    </section>
+  </main>
+</div>

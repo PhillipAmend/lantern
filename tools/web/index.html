@@ -1,0 +1,331 @@
+<title>LANTERN Groovebox</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one FM-1 face, centred: dials left, the screen, knobs + buttons right, keys below; stacks on phones. */
+:root {
+  color-scheme: dark;
+  --ground: #0b0814;      /* the room at night */
+  --chassis: #1b1430;     /* the device body */
+  --chassis-hi: #2a2047;
+  --wood: #7a4e30;        /* the trim */
+  --ink: #e8d5b0;         /* labels */
+  --dim: #8a7ca8;
+  --amber: #ffcf6b;
+  --neon: #4ff0ff;
+  --pink: #ff4f9a;
+  --red: #ff3b3b;
+  --key-w: #d9cfe6;
+  --key-b: #241b3a;
+  --f-pixel: "Silkscreen", "Courier New", monospace;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+html, body { height: 100%; }
+body {
+  background: radial-gradient(120% 80% at 50% 0%, #1a1230 0%, var(--ground) 60%) var(--ground);
+  color: var(--ink);
+  font-family: var(--f-mono);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px;
+  overflow-x: hidden;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 18px; }
+header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+h1 { font-family: var(--f-pixel); font-weight: 400; font-size: 1.6rem; margin: 0; letter-spacing: .06em; color: var(--amber); text-shadow: 0 0 12px rgba(255, 155, 69, .45); }
+header p { margin: 0; color: var(--dim); font-size: .85rem; max-width: 60ch; }
+
+.device {
+  background: linear-gradient(180deg, var(--chassis-hi), var(--chassis) 40%);
+  border-radius: 14px;
+  border-top: 6px solid var(--wood);
+  box-shadow: 0 30px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+  padding: 18px;
+  display: grid;
+  gap: 18px;
+}
+.top { display: grid; grid-template-columns: auto auto 1fr; gap: 22px; align-items: start; }
+.dials { display: grid; grid-template-columns: repeat(2, auto); gap: 14px 16px; align-content: start; }
+.screen-box { background: #000; padding: 10px; border-radius: 6px; box-shadow: inset 0 0 0 2px #2d2347, 0 0 30px rgba(79, 240, 255, .08); }
+canvas#scr { display: block; width: 360px; height: 360px; max-width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; aspect-ratio: 1; }
+.right { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.knobs { display: flex; gap: 14px; flex-wrap: wrap; }
+.btns { display: grid; grid-template-columns: repeat(6, minmax(44px, 1fr)); gap: 8px; }
+
+.enc { display: grid; justify-items: center; gap: 6px; user-select: none; touch-action: none; }
+.enc .dial {
+  width: 46px; height: 46px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #4a3c70, #231a3a 70%);
+  box-shadow: 0 3px 0 #0c0818, inset 0 0 0 2px #3b2f5c;
+  position: relative; cursor: ns-resize;
+}
+.enc .dial::after { content: ""; position: absolute; left: 50%; top: 5px; width: 3px; height: 12px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; transform-origin: 50% 18px; transform: rotate(var(--rot, 0deg)); }
+.enc.small .dial { width: 38px; height: 38px; }
+.enc.small .dial::after { transform-origin: 50% 14px; height: 9px; }
+.enc label, .btn small { font-family: var(--f-pixel); font-size: .58rem; letter-spacing: .08em; color: var(--dim); }
+.enc .nudge { display: flex; gap: 4px; }
+.enc .nudge button { width: 20px; height: 18px; padding: 0; font: 600 .7rem var(--f-mono); background: #231a3a; color: var(--dim); border: 1px solid #3b2f5c; border-radius: 4px; cursor: pointer; }
+
+.btn { display: grid; justify-items: center; gap: 4px; }
+.btn button {
+  width: 100%; height: 26px; border-radius: 6px; border: 0; cursor: pointer;
+  background: #2a2047; box-shadow: 0 3px 0 #0e0a1c; color: transparent;
+  transition: background .08s, box-shadow .08s;
+}
+.btn button.lit { background: #6f5a2a; box-shadow: 0 3px 0 #0e0a1c, 0 0 14px rgba(255, 207, 107, .55); }
+.btn.play button.lit { background: #3f6a24; box-shadow: 0 3px 0 #0e0a1c, 0 0 14px rgba(139, 212, 80, .6); }
+.btn.rec button.lit { background: #8a2020; box-shadow: 0 3px 0 #0e0a1c, 0 0 14px rgba(255, 59, 59, .6); }
+.btn button:active, .btn button.down { transform: translateY(2px); box-shadow: 0 1px 0 #0e0a1c; }
+.btn button:focus-visible, .key:focus-visible, .enc .dial:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+
+.keys-scroll { overflow-x: auto; padding-bottom: 6px; }
+.keys { position: relative; height: 150px; width: calc(16 * 52px); margin: 0 auto; }
+.key { position: absolute; top: 0; border-radius: 0 0 6px 6px; cursor: pointer; touch-action: none; }
+.key.w { width: 50px; height: 150px; background: linear-gradient(180deg, #cfc4dd, var(--key-w)); box-shadow: inset 0 -6px 0 #a99cbf; }
+.key.b { width: 34px; height: 92px; background: linear-gradient(180deg, #2f2450, var(--key-b)); z-index: 2; box-shadow: inset 0 -5px 0 #120d20; }
+.key.down.w { background: #f2c66b; }
+.key.down.b { background: #6a4fa8; }
+.key.lit.w { box-shadow: inset 0 -6px 0 #a99cbf, inset 0 0 0 3px var(--amber); }
+.key.lit.b { box-shadow: inset 0 -5px 0 #120d20, inset 0 0 0 3px var(--amber); }
+.key span { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font: .6rem var(--f-pixel); color: #6d5f8a; }
+.key.b span { color: #8a7ca8; bottom: 8px; }
+
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 24px; font-size: .8rem; color: var(--dim); }
+.legend div { min-width: 0; }
+.legend b { color: var(--ink); font-weight: 500; }
+kbd { font: .72rem var(--f-mono); border: 1px solid #3b2f5c; border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--ink); background: #1b1430; }
+
+#power {
+  position: fixed; inset: 0; display: grid; place-items: center; z-index: 20;
+  background: rgba(8, 5, 16, .82); backdrop-filter: blur(3px);
+}
+#power button {
+  font: 1rem var(--f-pixel); letter-spacing: .1em; color: var(--ground); background: var(--amber);
+  border: 0; border-radius: 8px; padding: 16px 28px; cursor: pointer; box-shadow: 0 0 30px rgba(255, 155, 69, .55);
+}
+#power[hidden] { display: none; }
+#power p { margin: 14px 0 0; text-align: center; color: var(--dim); font-size: .8rem; }
+.meta { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: .75rem; color: var(--dim); }
+.meta input { accent-color: var(--amber); }
+
+@media (max-width: 860px) {
+  .top { grid-template-columns: 1fr; justify-items: center; }
+  .dials { grid-template-columns: repeat(4, auto); }
+  .right { width: 100%; }
+  .knobs { justify-content: center; }
+}
+@media (max-width: 460px) {
+  canvas#scr { width: 100%; height: auto; }
+  .btns { grid-template-columns: repeat(4, 1fr); }
+  .device { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .btn button { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>LANTERN</h1>
+    <p>A cozy-cyberpunk groovebox firmware for the M-VAVE FM-1. This is the same firmware code, compiled for the browser. The demo song "Rain on Neon" is loaded: press <b>GLO</b> then <b>PLAY</b> for the whole song.</p>
+  </header>
+
+  <div class="device" aria-label="FM-1 panel">
+    <div class="top">
+      <div class="dials" id="dials"></div>
+      <div class="screen-box"><canvas id="scr" width="240" height="240" aria-label="LANTERN screen"></canvas></div>
+      <div class="right">
+        <div class="knobs" id="knobs"></div>
+        <div class="btns" id="btns"></div>
+      </div>
+    </div>
+    <div class="keys-scroll"><div class="keys" id="keys"></div></div>
+    <div class="meta">
+      <label for="vol">Volume <input id="vol" type="range" min="0" max="1023" value="820"></label>
+      <span id="cpu">emulator</span>
+      <span>Saved projects stay in this browser.</span>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div><b>Play</b>: keys <kbd>A</kbd>–<kbd>'</kbd> (white) and <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>O</kbd> <kbd>P</kbd> <kbd>[</kbd> (black). On the drum track the white keys are pads.</div>
+    <div><b>Transport</b>: <kbd>Space</kbd> play/stop, <kbd>0</kbd> record, <kbd>-</kbd> <kbd>=</kbd> octave, <kbd>9</kbd> save.</div>
+    <div><b>Pages</b>: <kbd>1</kbd> home, <kbd>2</kbd> steps, <kbd>3</kbd> sound, <kbd>4</kbd> fx, <kbd>5</kbd> mixer, <kbd>6</kbd> song, <kbd>7</kbd> groove, <kbd>8</kbd> chord/arp mode.</div>
+    <div><b>Dials</b>: <kbd>←</kbd> <kbd>→</kbd> track, <kbd>↑</kbd> <kbd>↓</kbd> sound, <kbd>PgUp</kbd> <kbd>PgDn</kbd> section, hold <kbd>Tab</kbd> for SEL. Drag or scroll any knob.</div>
+  </div>
+</div>
+
+<div id="power"><div><button id="go" type="button">POWER ON</button><p>Sound starts after you press it.</p></div></div>
+
+<script>
+(() => {
+  const WASM_B64 = "__WASM_B64__";
+  const BTN = ["OCT-", "OCT+", "FX", "SEL", "ENV", "LFO", "EDIT", "GLO", "HOME", "SAVE", "ARP", "SEQ", "PLAY", "REC"];
+  const ENC = { SELECT: 0, ALGO: 1, K1: 2, K2: 3, K3: 4, K4: 5, PRESETS: 6 };
+  const ROW1 = ["FX", "SEL", "ENV", "LFO", "EDIT", "GLO"], ROW2 = ["HOME", "SAVE", "ARP", "SEQ", "PLAY", "REC"];
+  let W = null, mem = null, keys = 0, btns = 0, lastGen = -1, lastSet = 0;
+
+  /* ---- panel */
+  const dials = document.getElementById("dials"), knobs = document.getElementById("knobs");
+  function encoder(parent, name, label, small) {
+    const el = document.createElement("div");
+    el.className = "enc" + (small ? " small" : "");
+    el.innerHTML = `<div class="dial" tabindex="0" role="slider" aria-label="${label}"></div><label>${label}</label><div class="nudge"><button type="button" aria-label="${label} down">‹</button><button type="button" aria-label="${label} up">›</button></div>`;
+    const dial = el.querySelector(".dial");
+    let rot = 0, y0 = null, acc = 0;
+    const turn = d => { if (W) W.turn(ENC[name], d); rot += d * 18; dial.style.setProperty("--rot", rot + "deg"); };
+    dial.addEventListener("wheel", e => { e.preventDefault(); turn(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+    dial.addEventListener("pointerdown", e => { y0 = e.clientY; acc = 0; dial.setPointerCapture(e.pointerId); });
+    dial.addEventListener("pointermove", e => { if (y0 === null) return; acc += y0 - e.clientY; y0 = e.clientY; while (acc > 10) { turn(1); acc -= 10; } while (acc < -10) { turn(-1); acc += 10; } });
+    dial.addEventListener("pointerup", () => { y0 = null; });
+    dial.addEventListener("keydown", e => { if (e.key === "ArrowUp" || e.key === "ArrowRight") { turn(1); e.preventDefault(); e.stopPropagation(); } if (e.key === "ArrowDown" || e.key === "ArrowLeft") { turn(-1); e.preventDefault(); e.stopPropagation(); } });
+    const [dn, up] = el.querySelectorAll(".nudge button");
+    dn.addEventListener("click", () => turn(-1));
+    up.addEventListener("click", () => turn(1));
+    parent.appendChild(el);
+    return turn;
+  }
+  const turnSel = encoder(dials, "SELECT", "SELECT"), turnPre = encoder(dials, "PRESETS", "PRESETS");
+  const turnAlg = encoder(dials, "ALGO", "ALGO");
+  ["K1", "K2", "K3", "K4"].forEach(k => encoder(knobs, k, k, true));
+
+  const btnEls = {};
+  function button(parent, name) {
+    const el = document.createElement("div");
+    el.className = "btn" + (name === "PLAY" ? " play" : name === "REC" ? " rec" : "");
+    el.innerHTML = `<button type="button" aria-label="${name}">.</button><small>${name}</small>`;
+    const b = el.querySelector("button"), i = BTN.indexOf(name);
+    const press = on => { btns = on ? btns | (1 << i) : btns & ~(1 << i); b.classList.toggle("down", on); if (W) W.set_buttons(btns >>> 0); };
+    b.addEventListener("pointerdown", e => { e.preventDefault(); press(true); b.setPointerCapture(e.pointerId); });
+    b.addEventListener("pointerup", () => press(false));
+    b.addEventListener("pointercancel", () => press(false));
+    b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); press(true); setTimeout(() => press(false), 60); } });
+    btnEls[i] = b;
+    parent.appendChild(el);
+    return press;
+  }
+  const btnBox = document.getElementById("btns");
+  const press = {};
+  [...ROW1, ...ROW2].forEach(n => press[n] = button(btnBox, n));
+  const octs = document.createElement("div");
+  octs.className = "dials";
+  octs.style.gridColumn = "1 / -1";
+  dials.appendChild(octs);
+  press["OCT-"] = button(octs, "OCT-");
+  press["OCT+"] = button(octs, "OCT+");
+
+  /* keys: 27 chromatic from F3; white = lower row, black = upper */
+  const keyBox = document.getElementById("keys"), keyEls = [];
+  const NAMES = ["F", "F#", "G", "G#", "A", "A#", "B", "C", "C#", "D", "D#", "E"];
+  let wi = 0;
+  for (let k = 0; k < 27; k++) {
+    const n = NAMES[k % 12], black = n.includes("#"), el = document.createElement("div");
+    el.className = "key " + (black ? "b" : "w");
+    el.tabIndex = -1;
+    if (black) el.style.left = (wi * 52 - 17) + "px";
+    else { el.style.left = (wi * 52) + "px"; wi++; }
+    el.innerHTML = `<span>${n}${black ? "" : (3 + Math.floor((k + 5) / 12))}</span>`;
+    const set = on => { keys = on ? keys | (1 << k) : keys & ~(1 << k); el.classList.toggle("down", on); if (W) W.set_keys(keys >>> 0); };
+    el.addEventListener("pointerdown", e => { e.preventDefault(); set(true); el.setPointerCapture(e.pointerId); });
+    el.addEventListener("pointerup", () => set(false));
+    el.addEventListener("pointercancel", () => set(false));
+    keyEls[k] = { el, set };
+    keyBox.appendChild(el);
+  }
+
+  /* computer keyboard */
+  const KEYMAP = { a: 0, w: 1, s: 2, e: 3, d: 4, r: 5, f: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12, o: 13, l: 14, p: 15, ";": 16, "[": 17, "'": 18 };
+  const BTNMAP = { " ": "PLAY", "0": "REC", "1": "HOME", "2": "SEQ", "3": "EDIT", "4": "FX", "5": "ENV", "6": "GLO", "7": "LFO", "8": "ARP", "9": "SAVE", "-": "OCT-", "=": "OCT+", Tab: "SEL" };
+  window.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input")) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k in KEYMAP) { if (!e.repeat) keyEls[KEYMAP[k]].set(true); e.preventDefault(); return; }
+    if (k in BTNMAP) { if (!e.repeat) press[BTNMAP[k]](true); e.preventDefault(); return; }
+    const m = { ArrowLeft: [turnSel, -1], ArrowRight: [turnSel, 1], ArrowUp: [turnPre, 1], ArrowDown: [turnPre, -1], PageUp: [turnAlg, 1], PageDown: [turnAlg, -1] }[k];
+    if (m) { m[0](m[1]); e.preventDefault(); }
+  });
+  window.addEventListener("keyup", e => {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k in KEYMAP) keyEls[KEYMAP[k]].set(false);
+    if (k in BTNMAP) press[BTNMAP[k]](false);
+  });
+  window.addEventListener("blur", () => { keys = 0; btns = 0; if (W) { W.set_keys(0); W.set_buttons(0); } keyEls.forEach(k => k.el.classList.remove("down")); });
+
+  /* ---- the screen */
+  const cv = document.getElementById("scr"), ctx = cv.getContext("2d"), img = ctx.createImageData(240, 240);
+  function draw() {
+    if (W) {
+      const g = W.fb_gen();
+      if (g !== lastGen) {
+        lastGen = g;
+        const fb = new Uint16Array(mem.buffer, W.fb_ptr(), 240 * 240), d = img.data;
+        for (let i = 0; i < 57600; i++) {
+          const s = fb[i], c = ((s & 0xff) << 8) | (s >> 8);
+          d[4 * i] = ((c >> 11) & 31) * 255 / 31;
+          d[4 * i + 1] = ((c >> 5) & 63) * 255 / 63;
+          d[4 * i + 2] = (c & 31) * 255 / 31;
+          d[4 * i + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+      const lk = W.leds_keys(), lb = W.leds_buttons();
+      keyEls.forEach((k, i) => k.el.classList.toggle("lit", !!(lk >> i & 1)));
+      for (const i in btnEls) btnEls[i].classList.toggle("lit", !!(lb >> i & 1));
+      const sg = W.settings_gen();
+      if (sg !== lastSet) {
+        lastSet = sg;
+        try {
+          const n = W.settings_len(), b = new Uint8Array(mem.buffer, W.settings_ptr(), n);
+          let s = "";
+          for (let i = 0; i < n; i++) s += String.fromCharCode(b[i]);
+          localStorage.setItem("lantern-project", btoa(s));
+        } catch (e) { /* storage blocked: the project lives until the page closes */ }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+
+  /* ---- boot */
+  async function boot() {
+    const bin = Uint8Array.from(atob(WASM_B64), c => c.charCodeAt(0));
+    const { instance } = await WebAssembly.instantiate(bin, {});
+    W = instance.exports;
+    mem = W.memory;
+    try {
+      const s = localStorage.getItem("lantern-project");
+      if (s) {
+        const raw = atob(s), b = new Uint8Array(mem.buffer, W.settings_ptr(), raw.length);
+        for (let i = 0; i < raw.length; i++) b[i] = raw.charCodeAt(i);
+        W.settings_set_len(raw.length);
+        lastSet = 0;
+      }
+    } catch (e) { /* no saved project */ }
+    W.init();
+    W.set_master(+document.getElementById("vol").value);
+    document.getElementById("vol").addEventListener("input", e => W.set_master(+e.target.value));
+    requestAnimationFrame(draw);
+  }
+  const ready = boot();
+
+  document.getElementById("go").addEventListener("click", async () => {
+    await ready;
+    document.getElementById("go").blur();
+    const ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 44100 });
+    const N = 2048, node = ac.createScriptProcessor(N, 0, 2);
+    const cpu = document.getElementById("cpu");
+    let t = 0;
+    node.onaudioprocess = ev => {
+      const L = ev.outputBuffer.getChannelData(0), R = ev.outputBuffer.getChannelData(1);
+      const t0 = performance.now();
+      W.render(N);
+      const out = new Int16Array(mem.buffer, W.out_ptr(), N * 2);
+      for (let i = 0; i < N; i++) { L[i] = out[2 * i] / 32768; R[i] = out[2 * i + 1] / 32768; }
+      if (++t % 20 === 0) cpu.textContent = `emulator: ${((performance.now() - t0) / (N / 44.1) * 100).toFixed(1)}% of real time on this computer`;
+    };
+    node.connect(ac.destination);
+    document.getElementById("power").hidden = true;
+    if (ac.state === "suspended") ac.resume().catch(() => {});
+  });
+})();
+</script>
