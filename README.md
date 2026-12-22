@@ -40,5 +40,5 @@ USB MIDI in plays/records the selected track (drums: GM notes). MIDI clock + sta
 - `platform/` foma/Felucca platform (+ `keys_now`, `screen_buffer`, `screen_dirty`)
 
 ## Device build
-`./fm1 build` (Docker; JieLi toolchain from the `coralflower-jieli` volume) should produce `build/lantern-0.1.fwsc`.
-Builds clean (app at -O2; ~128 of 567 KiB code, 73 of 96 KiB RAM). Not flashed yet: CPU load on the real chip is unmeasured (HOME shows CPU %); audio() lowers the voice cap automatically if a block takes > 80 % of its time.
+`./fm1 build` (Docker; JieLi toolchain from the `coralflower-jieli` volume) produces `build/lantern-0.1.fwsc`; `./fm1 flash` installs it over USB.
+Builds clean (app at -O2; ~132 of 567 KiB code, 73 of 96 KiB RAM). Boots and updates on a real FM-1; CPU load under a full song is not measured yet (HOME shows CPU %); audio() lowers the voice cap automatically if a block takes > 80 % of its time.

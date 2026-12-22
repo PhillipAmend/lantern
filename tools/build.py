@@ -107,8 +107,8 @@ def config():
     c["product"] = f"FM-1_8{int(m[1]) % 1000:03d}{int(m[2]) % 1000:03d}"
   else:
     c["product"] = c["identity"] + m[2][-1]  # FM-1_95 + the minor version's last digit
-    if not re.fullmatch(r"FM-1_\d{3}", c["product"]):
-      raise BuildError('firmware.json: "identity" must be FM-1_ and two digits (the third is your minor version)')
+    if not re.fullmatch(r"FM-1_\d{3,8}", c["product"]):  # LANTERN: 5268376 (the name on a phone keypad) + the minor digit
+      raise BuildError('firmware.json: "identity" must be FM-1_ and 2 to 7 digits (the last digit added is your minor version)')
   c["file"] = re.sub(r"[^a-z0-9.-]+", "-", c["name"].lower()).strip("-") or "firmware"
   opts = c.get("options", {})
   bad = sorted(set(opts) - set(OPTIONS))

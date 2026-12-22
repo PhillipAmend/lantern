@@ -214,6 +214,7 @@ int main(int argc, char **argv) {
   if (argc > 2) snprintf(outdir, sizeof outdir, "%s", argv[2]);
   FILE *f = fopen(argv[1], "r");
   if (!f) { perror(argv[1]); return 1; }
+  { int32_t o[512] = {0}; audio(o, 256); }   /* on the FM-1 the audio interrupt runs before setup() returns */
   setup();
   char ln[256];
   while (fgets(ln, sizeof ln, f)) {

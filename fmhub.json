@@ -1,5 +1,6 @@
 {
   "what": "A cozy-cyberpunk groovebox: six tracks (synthesized drums and five instruments), eight sections with a song chain, live recording, step painting, chords and an arp. VA, FM and string voices, reverb and tape echo, all over a pixel-art night alley.",
+  "author": "Phillip Amend",
   "kinds": ["groove"],
   "image": "docs/manual/img/hook_home.png",
   "color": "#FF5FA2"

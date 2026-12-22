@@ -15,6 +15,8 @@ void audio(int32_t *out, uint32_t frames) {
   uint32_t t0 = micros();
   if (frames > 512)
     frames = 512;
+  if (!lt_ready) /* the FM-1's audio interrupt starts before setup(): the effect lines are still NULL */
+    return;
   if (L.hush) {            /* both DMA halves go silent before a flash write stops this interrupt */
     if (L.hush_blocks < 255)
       L.hush_blocks++;

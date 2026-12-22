@@ -4,6 +4,7 @@
 
 project_t P;
 live_t L;
+volatile uint8_t lt_ready;
 
 void setup(void) {
   project_reset();
@@ -18,6 +19,7 @@ void setup(void) {
   L.kmode = KM_NOTE;
   L.keys_live = 1;
   ui_init();
+  lt_ready = 1;
 }
 
 void loop(void) { ui_loop(); }

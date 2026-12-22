@@ -181,6 +181,7 @@ typedef struct {
   volatile uint8_t hush, hush_blocks;      /* silence the output (flash writes stall the chip: no buzz) */                /* steps of count-in left before recording starts */
 } live_t;
 extern live_t L;
+extern volatile uint8_t lt_ready; /* setup() is done: audio() may touch the engines */
 
 /* ------------------------------------------------------------------ library */
 extern const patch_t LIB[];
