@@ -3,5 +3,6 @@
   "author": "Phillip Amend",
   "kinds": ["groove"],
   "image": "docs/manual/img/hook_home.png",
-  "color": "#FF5FA2"
+  "color": "#FF5FA2",
+  "verify": "hub-5de89ae1"
 }
